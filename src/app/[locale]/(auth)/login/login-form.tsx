@@ -26,7 +26,6 @@ export function LoginForm() {
 
   async function onSubmit(values: LoginValues) {
     const result = await login(values)
-    // On success the action redirects, so a result here always means it failed.
     if (result?.error) setError('root', { message: result.error })
   }
 
@@ -39,7 +38,6 @@ export function LoginForm() {
         </CardDescription>
       </CardHeader>
 
-      {/* method="post": if JS has not loaded yet, a native submit keeps the password out of the URL. */}
       <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
@@ -87,3 +85,4 @@ export function LoginForm() {
     </Card>
   )
 }
+  
