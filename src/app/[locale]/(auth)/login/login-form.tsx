@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema, type LoginValues } from '@/lib/types/login'
 import { useForm } from 'react-hook-form'
-import { login } from '@/lib/services/auth.service'
+import { proxyService } from '@/lib/services/proxy.service'
 
 export function LoginForm() {
   const {
@@ -25,8 +25,12 @@ export function LoginForm() {
   } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) })
 
   async function onSubmit(values: LoginValues) {
-    const result = await login(values)
-    if (result?.error) setError('root', { message: result.error })
+    try {
+      const result = await proxyService('login', values)
+      if (!result.success) setError('root', { message: result.message })
+    } catch {
+      setError('root', { message: 'Có lỗi xảy ra, vui lòng thử lại' })
+    }
   }
 
   return (
@@ -38,7 +42,7 @@ export function LoginForm() {
         </CardDescription>
       </CardHeader>
 
-      <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="email">Email</Label>

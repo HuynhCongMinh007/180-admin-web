@@ -13,17 +13,18 @@ import { setSession } from '@/lib/auth/session'
 
 export async function login(payload: LoginValues) {
   const parsed = loginSchema.safeParse(payload)
-  if (!parsed.success) return { error: 'Email hoặc mật khẩu không hợp lệ' }
-
-  try {
-    const res = await api.post<LoginResponse>(ENDPOINTS.LOGIN, parsed.data)
-    setSession(res.data)
-  } catch (error) {
-    if (error instanceof ApiRequestError && error.status !== 0) {
-      return { error: error.message }
-    }
-    return { error: 'Không kết nối được server, vui lòng thử lại' }
+  if (!parsed.success) {
+    throw new ApiRequestError({
+      message: 'Email hoặc mật khẩu không hợp lệ',
+      status: 400,
+      method: 'POST',
+      url: ENDPOINTS.LOGIN,
+      body: null,
+    })
   }
+
+  const res = await api.post<LoginResponse>(ENDPOINTS.LOGIN, parsed.data)
+  await setSession(res.data)
 
   redirect('/home')
 }
